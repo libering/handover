@@ -1,23 +1,47 @@
-# Handover Skill
+# handover-skill
 
-This directory contains the `handover` skill, which provides persistent, workspace-scoped state checkpointing across development sessions and agents.
+A zero-dependency milestone reflection skill for AI coding agents (**Claude Code**, **Codex**, **Antigravity**, **Kiro**, **Cursor**, **OpenCode**).
 
-## Relationship with Matt Pocock's `handoff`
+## Why Split Half-Lives?
 
-The `handover` skill was originally designed as a **complementary alternative** to [Matt Pocock's handoff skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/handoff/SKILL.md), forming a **Tiered Memory Architecture**:
+Monolithic `handoverbook.md` files rot because they mix information with completely different lifespans into one ever-growing log: session TODOs, build status, permanent debugging traps, and narrative design notes.
 
-1. **`handoff` (Ephemeral Layer)**:
-   - Writes to the OS temporary directory (`/tmp/` or `%Temp%`).
-   - Best for rapid, single-session compaction when switching agents immediately.
-   - **Weakness**: Lacks project-specific naming and disappears upon OS reboot. Prone to cross-project collision if run in multiple workspaces.
+`handover-skill` keeps mid-task switching separate and splits completed milestone output into two capped tracks:
 
-2. **`handover` (Persistent Layer)**:
-   - Writes directly to `<project_name>_handoverbook.md` inside the active workspace root.
-   - Best for concluding a working day, logging non-obvious debugging gotchas, and transferring structural state across long timeframes.
-   - **Strengths**: 
-     - **Deterministic Naming**: The `<project_name>` prefix guarantees isolation across multiple concurrent projects.
-     - **Durability**: Checked into version control alongside the code, maintaining a permanent project audit log.
-     - **Security-First**: Strictly forbids logging API keys or raw credentials to prevent Git leaks.
-     - **Suggested Skills Pre-loading**: Incorporates Matt Pocock's concept of suggesting skills for the next agent, bridging the gap between persistent state and rapid cold-starts.
+| Situation | Tool | Destination | Lifespan |
+| :--- | :--- | :--- | :--- |
+| Mid-task pause or agent switch | Upstream [`/handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) | OS temp file | Hours–days (ephemeral) |
+| Completed milestone — AI guardrails | **`/handover` (Track A)** | `<repo>/AGENTS.md` (`<= 120L`), `<repo>/GOTCHAS.md` (`<= 150L`) | Months–permanent (repo-local) |
+| Completed milestone — Human context | **`/handover` (Track B)** | `docs/decisions/YYYY-MM-DD-<slug>.md` *(or custom Markdown path)* | Long-term archive |
 
-By using both skills appropriately, developers achieve clean, temporary handoffs during intense micro-tasks while securing major milestone checkpoints securely inside the project repository.
+## Installation
+
+### Via skills.sh (recommended once published)
+
+```bash
+npx skills@latest add libering/handover
+```
+
+### Manual Copy (Any Agent Harness)
+
+Copy `SKILL.md` and `references/` into your agent's skill directory (`handover/`):
+
+- **Shared Agents standard**: `~/.agents/skills/handover/`
+- **Claude Code**: `~/.claude/skills/handover/`
+- **Codex CLI**: `~/.codex/skills/handover/`
+- **Antigravity**: `~/.gemini/config/skills/handover/`
+- **Kiro IDE**: `~/.kiro/skills/handover/`
+
+Pair it with Matt Pocock's upstream `/handoff` (`npx skills@latest add mattpocock/skills --skill=handoff`) for temporary context switches.
+
+## Customizing Track B (Optional)
+
+By default, Track B writes narrative milestone notes to `docs/decisions/YYYY-MM-DD-<slug>.md`. To route notes to a personal Obsidian vault, external repo, or custom CLI instead, declare the destination in your repository or user `AGENTS.md`—the skill itself stays dependency-free.
+
+## Templates
+
+See [references/templates.md](references/templates.md) for `GOTCHAS.md`, milestone reflection frontmatter, and legacy `*handoverbook*.md` migration steps.
+
+## License
+
+MIT

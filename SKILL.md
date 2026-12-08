@@ -1,45 +1,33 @@
 ---
 name: handover
-description: Document persistent project state and debugging gotchas in workspace root. Use when concluding sessions, pausing tasks, handing off to another agent, or when prompted with handover, handoff, 記錄handover, or 寫handoverbook.
+description: >-
+  Distill completed milestone lessons into (Track A) concise AI guardrails in
+  AGENTS.md/GOTCHAS.md and (Track B) a human-digestible reflection note in
+  docs/decisions/ or the user's chosen Markdown location. Use ONLY when a
+  milestone or stage is complete, or when explicitly prompted with /handover,
+  or stage postmortem. NEVER use for mid-task pauses or temporary session
+  switches (use ephemeral /handoff instead).
+disable-model-invocation: true
 ---
 
-# Handover Checkpoint
+# Handover — Dual-Track Milestone Reflection & Guardrail Router
 
-## Overview
-Serialize current project state to `<project_name>_handoverbook.md` directly inside the workspace root. Unlike OS-tmp handoffs, this ensures durable, version-controlled continuity across multiple agents and working days.
+## Hard Rules
 
-## When to Use
-- Concluding a working session or development phase
-- Onboarding a succeeding agent or human operator
-- Documenting architectural trade-offs and unresolved debugging gotchas
-- **When NOT to use**: For temporary context resets (use OS-tmp handoff) or short-term per-feature step checklists (use `task.md`)
+1. **NEVER create or append to monolithic `*handoverbook*.md` logs.**
+2. **NEVER record volatile state** (test pass counts, build status, `%` progress, directory trees, short-term TODOs) or secrets, tokens, or PII.
+3. **Respect size caps before editing:** deduplicate, merge, or prune stale entries instead of letting `AGENTS.md` (`<= 120` lines) or `GOTCHAS.md` (`<= 150` lines / `<= 20` entries) grow unbounded.
+4. **Keep repository notes portable:** cite repo-relative paths, symbols, or commit SHAs instead of machine-specific paths.
 
-## Quick start
+## Workflow
 
-Bootstrap or update `<project_name>_handoverbook.md` enforcing this exact schema:
+1. **Track A — Repo-Local AI Guardrails ("Do Not Break What Works")** *(code repositories only)*:
+   - Update `<repo>/AGENTS.md` (`<= 120` lines) only when the milestone established permanent invariants or repo-wide conventions.
+   - Update `<repo>/GOTCHAS.md` (`<= 150` lines / `<= 20` entries) for verified, reproducible debugging traps (`Symptom -> Root Cause -> Fix -> Ref`). Deduplicate by topic/title before adding.
+2. **Track B — Human Milestone Reflection Note**:
+   - Write a standalone note to `docs/decisions/YYYY-MM-DD-<slug>.md` (or the repository's configured notes/ADR path; if the user keeps an external Markdown vault/hub specified in repo rules, route there).
+   - Capture context, reasoning, key trade-offs, and pointers to commits, specs, or ADRs for human review.
 
-```md
-# [Project-Name] - Handover Book
-**Last Updated**: YYYY-MM-DD | **Commit/Ref**: [SHA / Dirty]
+## Templates & Migration
 
-### 1. System Readiness
-- **Build/Tests**: [Passing | Failing | Unverified]
-- **Active Blockers**: [Obstacle description or "None"]
-
-### 2. Module Status
-- [ ] **[Module A]**: [WIP concise status]
-- [x] **[Module B]**: [Verified completion] (Ref: [file.ts:L40](file:///path/to/file.ts#L40))
-
-### 3. Recent Gotchas
-- **[Date - Title]**: [Symptom] → [Verified Root Cause] → [Resolution & Trade-off]
-
-### 4. Next Action Guide
-- **Suggested Skills**: `[skill-a]`, `[skill-b]` *(Recommended tools for succeeding agent)*
-- [ ] **Immediate Step**: [Actionable next technical task or verification command]
-```
-
-## Workflows
-
-1. **Deterministic Naming**: Sanitize `<project_name>` strictly to alphanumeric, `-`, and `_` to prevent path traversal injection. Always inherit any preexisting prefix found in root.
-2. **Snapshot over Append**: Overwrite outdated sections iteratively. Preserve deep technical mechanics only for the 3 newest gotchas; compress older items into 1-line historical references.
-3. **Data Sanitization**: Never write API keys, passwords, tokens, raw stack traces, or PII into this document. Summarize architectural phenomena safely for Git compliance.
+See [references/templates.md](references/templates.md) for the `GOTCHAS.md` entry schema, reflection note frontmatter, and legacy `*handoverbook*.md` migration steps.
